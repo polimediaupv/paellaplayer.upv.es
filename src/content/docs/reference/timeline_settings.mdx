@@ -45,16 +45,30 @@ For example, the `timeline` attribute in the video manifest can have the followi
 
 This indicates that the timeline image contains 10 rows and 10 columns, forming a grid of thumbnails representing the video's temporal instants. The specified URL points to the image containing these thumbnails.
 
-If you want to manually generate the timeline image, you can use the following recipe of [ffmpeg](https://ffmpeg.org/):
+If you want to manually generate the timeline image, you can use the following script using [ffmpeg](https://ffmpeg.org/):
 
 ```bash
-video=video.mp4
-diration=$(ffprobe -v error -show_entries format=duration \
+#!/bin/bash
+
+if [ "$#" -ne 1 ]; then
+  echo "Usage: $0 <video>"
+  exit 1
+fi
+
+video="$1"
+
+if [ ! -f "$video" ]; then
+  echo "Error: file '$video' does not exist."
+  exit 1
+fi
+
+duration=$(ffprobe -v error -show_entries format=duration \
   -of default=noprint_wrappers=1:nokey=1 "$video")
 
 ffmpeg -i "$video" \
   -vf "fps=100/${duration}:start_time=0:round=up,scale=320:180,tile=10x10" \
   -frames:v 1 timeline.jpg
+
 ```
 
 The resulting image will look something like the following:
